@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hakkında — VidDrop</title>
+<meta name="description" content="VidDrop nedir, nasıl çalışır ve kim tarafından geliştiriliyor.">
+<link rel="stylesheet" href="css/shared.css">
+<style>
+  .about-hero { padding: 64px 24px 20px; text-align: center; }
+  .about-hero h1 { font-size: clamp(2rem, 5vw, 2.8rem); margin-bottom: 16px; }
+  .about-hero p { color: var(--ink-dim); max-width: 56ch; margin: 0 auto; }
+
+  .about-body {
+    max-width: 720px;
+    margin: 50px auto;
+    padding: 0 24px;
+  }
+
+  .about-body h2 { font-size: 1.5rem; margin: 40px 0 14px; }
+  .about-body h2:first-child { margin-top: 0; }
+  .about-body p { color: var(--ink-dim); margin-bottom: 16px; font-size: 0.96rem; }
+  .about-body strong { color: var(--ink); }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin: 32px 0;
+  }
+
+  .stat-box {
+    background: var(--graphite-card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 20px 12px;
+    text-align: center;
+  }
+
+  .stat-num { font-family: var(--font-display); font-size: 1.8rem; font-weight: 700; color: var(--copper); }
+  .stat-lbl { font-size: 0.72rem; color: var(--ink-faint); margin-top: 4px; }
+
+  @media (max-width: 600px) { .stat-grid { grid-template-columns: 1fr 1fr; } }
+
+  .value-list { margin: 16px 0 16px 0; display: flex; flex-direction: column; gap: 16px; }
+
+  .value-item { display: flex; gap: 14px; align-items: flex-start; }
+  .value-icon {
+    width: 36px; height: 36px;
+    background: var(--copper-soft);
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .value-item h4 { font-family: var(--font-body); font-size: 0.92rem; margin-bottom: 3px; }
+  .value-item p { font-size: 0.84rem; margin: 0; }
+</style>
+  <!-- Favicon -->
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Hakkında — VidDrop">
+  <meta property="og:description" content="VidDrop nedir, nasıl çalışır ve kim tarafından yapıldı.">
+  <meta property="og:url" content="https://viddrop.app/hakkinda.html">
+  <meta property="og:image" content="https://viddrop.app/assets/icon-512.png">
+  <meta property="og:site_name" content="VidDrop">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Hakkında — VidDrop">
+  <meta name="twitter:description" content="VidDrop nedir, nasıl çalışır ve kim tarafından yapıldı.">
+  <meta name="twitter:image" content="https://viddrop.app/assets/icon-512.png">
+  <!-- AdSense placeholder (replace with real publisher ID) -->
+  <!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
+  <link rel="canonical" href="https://viddrop.app/hakkinda.html">
+  <meta name="theme-color" content="#14151a">
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="site-nav-inner">
+    <a href="index.html" class="brand">
+      <span class="brand-mark">V</span>
+      Vid<span class="accent">Drop</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">İndirici</a>
+      <a href="editor.html">Editör</a>
+      <a href="rehberler.html">Rehberler</a>
+      <a href="hakkinda.html">Hakkında</a>
+    </div>
+    <div class="nav-cta">
+      <a href="bagis.html" class="btn btn-ghost btn-sm">☕ Bağış Yap</a>
+      <button class="nav-toggle" onclick="toggleMobileMenu()">☰</button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html">İndirici</a>
+    <a href="editor.html">Editör</a>
+    <a href="rehberler.html">Rehberler</a>
+    <a href="hakkinda.html">Hakkında</a>
+    <a href="bagis.html">☕ Bağış Yap</a>
+  </div>
+</nav>
+
+<section class="about-hero">
+  <span class="eyebrow" style="justify-content:center">Hakkımızda</span>
+  <h1>Basit, hızlı, gizliliğe saygılı.</h1>
+  <p>VidDrop, video indirme ve düzenleme işini olabildiğince sade tutmak için kuruldu — kayıt yok, gizli ücret yok, gereksiz adım yok.</p>
+</section>
+
+<div class="about-body">
+  <div class="stat-grid">
+    <div class="stat-box"><div class="stat-num">20+</div><div class="stat-lbl">Platform</div></div>
+    <div class="stat-box"><div class="stat-num">4K</div><div class="stat-lbl">Maks Kalite</div></div>
+    <div class="stat-box"><div class="stat-num">0₺</div><div class="stat-lbl">Kayıt Ücreti</div></div>
+    <div class="stat-box"><div class="stat-num">∞</div><div class="stat-lbl">Kullanım Limiti</div></div>
+  </div>
+
+  <h2>VidDrop nedir?</h2>
+  <p>
+    VidDrop, YouTube, Instagram, TikTok ve daha birçok platformdan herkese açık video ve ses içeriğini
+    indirmeni sağlayan ücretsiz bir web aracıdır. Bunun yanında, indirdiğin videoları kırpıp düzenleyebileceğin
+    tarayıcı tabanlı bir editör de sunuyoruz.
+  </p>
+  <p>
+    Araç, açık kaynaklı <strong>cobalt</strong> projesinin API'si üzerine inşa edildi. Cobalt, video
+    işleme mantığını barındıran arka uç altyapısını sağlarken, VidDrop bu altyapının üzerine kullanıcı
+    dostu bir arayüz koyuyor.
+  </p>
+
+  <h2>Neden VidDrop?</h2>
+  <div class="value-list">
+    <div class="value-item">
+      <div class="value-icon">🔒</div>
+      <div>
+        <h4>Gizlilik öncelikli tasarım</h4>
+        <p>Girdiğin linkler veya indirdiğin dosyalar sunucularımızda saklanmaz. İndirme geçmişin yalnızca kendi cihazında tutulur.</p>
+      </div>
+    </div>
+    <div class="value-item">
+      <div class="value-icon">🆓</div>
+      <div>
+        <h4>Tamamen ücretsiz</h4>
+        <p>Hiçbir özellik ücret duvarının arkasında değil. Site, minimum reklam ve gönüllü bağışlarla finanse ediliyor.</p>
+      </div>
+    </div>
+    <div class="value-item">
+      <div class="value-icon">⚡</div>
+      <div>
+        <h4>Hızlı ve sade</h4>
+        <p>Gereksiz adımlar, zorunlu kayıt veya karmaşık ayarlar yok — link yapıştır, indir.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>Sorumlu kullanım</h2>
+  <p>
+    VidDrop bir araçtır ve nasıl kullanıldığından kullanıcı sorumludur. Telif hakkıyla korunan içerikleri
+    indirirken ilgili platformun Hizmet Şartları'na ve telif hakkı sahibinin haklarına saygı göstermeni
+    öneririz. Daha fazla bilgi için <a href="rehberler.html#telif-haklari" style="color:var(--copper)">telif hakları rehberimize</a> göz atabilirsin.
+  </p>
+
+  <h2>İletişim</h2>
+  <p>
+    Sorularınız, geri bildirimleriniz veya iş birliği talepleriniz için
+    <a href="iletisim.html" style="color:var(--copper)">İletişim sayfamızdan</a> bize ulaşabilirsiniz.
+  </p>
+</div>
+
+<div class="wrap">
+  <div class="ad-slot leaderboard">Reklam Alanı — 728×90</div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div class="footer-col">
+      <div class="brand" style="margin-bottom:14px">
+        <span class="brand-mark">V</span>
+        Vid<span class="accent">Drop</span>
+      </div>
+      <p style="max-width:32ch">Ücretsiz video indirme ve düzenleme araçları.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Araçlar</h4>
+      <a href="index.html">Video İndirici</a>
+      <a href="editor.html">Video Editörü</a>
+      <a href="rehberler.html">Rehberler</a>
+    </div>
+    <div class="footer-col">
+      <h4>Kurumsal</h4>
+      <a href="hakkinda.html">Hakkında</a>
+      <a href="iletisim.html">İletişim</a>
+      <a href="bagis.html">Bağış Yap</a>
+    </div>
+    <div class="footer-col">
+      <h4>Yasal</h4>
+      <a href="gizlilik.html">Gizlilik Politikası</a>
+      <a href="kullanim-sartlari.html">Kullanım Şartları</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 VidDrop. Tüm hakları saklıdır.</span>
+    <span>cobalt API ile desteklenmektedir</span>
+  </div>
+</footer>
+
+<script src="js/shared.js"></script>
+</body>
+</html>

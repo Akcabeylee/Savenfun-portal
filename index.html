@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VidDrop — Video İndirme & Düzenleme Araçları</title>
+<meta name="description" content="YouTube, Instagram, TikTok ve daha fazlasından video indir. Ücretsiz video kırpma ve düzenleme aracı. Kayıt gerektirmez.">
+<link rel="stylesheet" href="css/shared.css">
+<style>
+  /* ── HERO ── */
+  .hero {
+    padding: 64px 24px 40px;
+    position: relative;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -100px; left: 50%;
+    transform: translateX(-50%);
+    width: 900px; height: 500px;
+    background: radial-gradient(ellipse, rgba(255,122,61,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-inner {
+    max-width: 760px;
+    margin: 0 auto;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.2rem, 6vw, 3.6rem);
+    margin-bottom: 18px;
+  }
+
+  .hero h1 .accent { color: var(--copper); }
+
+  .hero .lead { margin: 0 auto 36px; }
+
+  /* ── DOWNLOAD TOOL ── */
+  .tool-card {
+    background: var(--graphite-card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    max-width: 680px;
+    margin: 0 auto;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.35);
+    text-align: left;
+  }
+
+  .tool-input-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .tool-input {
+    flex: 1;
+    background: var(--graphite-soft);
+    border: 1.5px solid var(--line-bright);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    color: var(--ink);
+    font-size: 0.95rem;
+    font-family: var(--font-body);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    min-width: 0;
+  }
+
+  .tool-input::placeholder { color: var(--ink-faint); }
+  .tool-input:focus { border-color: var(--copper); box-shadow: 0 0 0 3px var(--copper-soft); }
+
+  .tool-paste {
+    background: var(--graphite-soft);
+    border: 1.5px solid var(--line-bright);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    color: var(--ink-dim);
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+
+  .tool-paste:hover { border-color: var(--copper); color: var(--copper); }
+
+  .tool-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .tool-opt-group { display: flex; flex-direction: column; gap: 4px; }
+
+  .tool-opt-label {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-faint);
+    padding-left: 2px;
+  }
+
+  .tool-select {
+    background: var(--graphite-soft);
+    border: 1.5px solid var(--line-bright);
+    border-radius: 9px;
+    padding: 9px 10px;
+    color: var(--ink);
+    font-size: 0.82rem;
+    font-weight: 500;
+    font-family: var(--font-body);
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    width: 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236b6c7e' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 9px center;
+    padding-right: 26px;
+  }
+
+  .tool-select:focus { border-color: var(--copper); }
+
+  .tool-submit {
+    width: 100%;
+    background: var(--copper);
+    color: #1a1306;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 15px;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s;
+  }
+
+  .tool-submit:hover { transform: translateY(-1px); box-shadow: 0 12px 30px var(--copper-glow); }
+  .tool-submit:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  .spin {
+    width: 16px; height: 16px;
+    border: 2px solid rgba(26,19,6,0.3);
+    border-top-color: #1a1306;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .tool-status {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    border: 1px solid;
+    display: none;
+  }
+
+  .tool-status.show { display: block; }
+  .tool-status.info { background: var(--teal-soft); border-color: rgba(79,209,197,0.3); color: var(--teal); }
+  .tool-status.error { background: rgba(255,107,107,0.08); border-color: rgba(255,107,107,0.3); color: var(--warn); }
+  .tool-status.success { background: var(--copper-soft); border-color: var(--copper-glow); color: var(--copper); }
+
+  .tool-result {
+    margin-top: 16px;
+    display: none;
+  }
+
+  .tool-result.show { display: block; }
+
+  .result-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--graphite-soft);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+  }
+
+  .result-icon {
+    width: 38px; height: 38px;
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+  }
+
+  .result-info { flex: 1; min-width: 0; }
+  .result-name { font-size: 0.85rem; font-weight: 600; }
+  .result-meta { font-size: 0.74rem; color: var(--ink-faint); }
+
+  .result-dl {
+    background: var(--copper);
+    color: #1a1306;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .platform-strip {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-top: 30px;
+    opacity: 0.7;
+  }
+
+  .platform-tag {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--ink-faint);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .platform-tag .dot { width: 6px; height: 6px; border-radius: 50%; }
+
+  /* ── DEMO NOTE ── */
+  .demo-strip {
+    max-width: 680px;
+    margin: 18px auto 0;
+    background: var(--teal-soft);
+    border: 1px solid rgba(79,209,197,0.25);
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 0.78rem;
+    color: var(--teal);
+    text-align: center;
+  }
+
+  /* ── TOOLS GRID SECTION ── */
+  .tools-section { padding: 90px 24px; }
+
+  .section-head { text-align: center; margin-bottom: 48px; }
+  .section-head h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin-bottom: 12px; }
+  .section-head p { color: var(--ink-dim); max-width: 50ch; margin: 0 auto; }
+
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+
+  .tool-link-card {
+    display: block;
+    text-align: left;
+  }
+
+  .tool-link-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    margin-bottom: 18px;
+  }
+
+  .tool-link-card h3 {
+    font-family: var(--font-body);
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .tool-link-card p {
+    font-size: 0.85rem;
+    color: var(--ink-dim);
+    margin-bottom: 14px;
+  }
+
+  .tool-link-arrow {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--copper);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  @media (max-width: 860px) {
+    .tools-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ── FEATURES STRIP ── */
+  .features-strip {
+    padding: 70px 24px;
+    background: var(--graphite-soft);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .features-grid-sm {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 28px;
+  }
+
+  .feat-item { text-align: center; }
+  .feat-icon { font-size: 1.6rem; margin-bottom: 10px; }
+  .feat-item h4 { font-family: var(--font-body); font-size: 0.92rem; font-weight: 700; margin-bottom: 6px; }
+  .feat-item p { font-size: 0.8rem; color: var(--ink-faint); }
+
+  @media (max-width: 760px) {
+    .features-grid-sm { grid-template-columns: 1fr 1fr; }
+    .tool-options { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ── DONATE BANNER ── */
+  .donate-banner {
+    margin: 90px 24px;
+    max-width: 1180px;
+    margin-left: auto;
+    margin-right: auto;
+    background: linear-gradient(135deg, var(--graphite-card), var(--graphite-soft));
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+
+  .donate-text h3 { font-size: 1.5rem; margin-bottom: 10px; }
+  .donate-text p { color: var(--ink-dim); max-width: 46ch; }
+
+  /* ── GUIDES TEASER ── */
+  .guides-teaser {
+    padding: 70px 24px 100px;
+  }
+
+  .guides-grid {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .guide-card { display: block; }
+  .guide-card .eyebrow { margin-bottom: 10px; font-size: 0.68rem; }
+  .guide-card h3 { font-family: var(--font-body); font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+  .guide-card p { font-size: 0.84rem; color: var(--ink-dim); }
+
+  @media (max-width: 860px) {
+    .guides-grid { grid-template-columns: 1fr; }
+    .donate-banner { flex-direction: column; text-align: center; padding: 36px 24px; }
+  }
+</style>
+  <!-- Favicon -->
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="VidDrop — Video İndirici & Editör | Ücretsiz">
+  <meta property="og:description" content="YouTube, Instagram, TikTok ve 20+ platformdan video indir. Tarayıcında kırp, filtre uygula. Kayıt gerektirmez.">
+  <meta property="og:url" content="https://viddrop.app/">
+  <meta property="og:image" content="https://viddrop.app/assets/icon-512.png">
+  <meta property="og:site_name" content="VidDrop">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="VidDrop — Video İndirici & Editör | Ücretsiz">
+  <meta name="twitter:description" content="YouTube, Instagram, TikTok ve 20+ platformdan video indir. Tarayıcında kırp, filtre uygula. Kayıt gerektirmez.">
+  <meta name="twitter:image" content="https://viddrop.app/assets/icon-512.png">
+  <!-- AdSense placeholder (replace with real publisher ID) -->
+  <!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
+  <link rel="canonical" href="https://viddrop.app/">
+  <meta name="theme-color" content="#14151a">
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="site-nav">
+  <div class="site-nav-inner">
+    <a href="index.html" class="brand">
+      <span class="brand-mark">V</span>
+      Vid<span class="accent">Drop</span>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">İndirici</a>
+      <a href="editor.html">Editör</a>
+      <a href="rehberler.html">Rehberler</a>
+      <a href="hakkinda.html">Hakkında</a>
+    </div>
+    <div class="nav-cta">
+      <a href="bagis.html" class="btn btn-ghost btn-sm">☕ Bağış Yap</a>
+      <button class="nav-toggle" onclick="toggleMobileMenu()">☰</button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html">İndirici</a>
+    <a href="editor.html">Editör</a>
+    <a href="rehberler.html">Rehberler</a>
+    <a href="hakkinda.html">Hakkında</a>
+    <a href="bagis.html">☕ Bağış Yap</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <span class="eyebrow">Ücretsiz · Kayıt Gerektirmez</span>
+    <h1>Videoyu indir,<br><span class="accent">düzenle</span>, paylaş.</h1>
+    <p class="lead" style="margin-left:auto;margin-right:auto">
+      YouTube, Instagram, TikTok ve daha fazlasından video indir. Tarayıcından çık­madan kırp, filtre uygula, paylaş.
+    </p>
+
+    <div class="tool-card">
+      <div class="tool-input-row">
+        <input type="url" id="urlInput" class="tool-input" placeholder="Video linkini yapıştır..." autocomplete="off" spellcheck="false">
+        <button class="tool-paste" onclick="pasteURL()">📋</button>
+      </div>
+
+      <div class="tool-options">
+        <div class="tool-opt-group">
+          <span class="tool-opt-label">İçerik</span>
+          <select id="selType" class="tool-select" onchange="onTypeChange()">
+            <option value="video">🎬 Video</option>
+            <option value="audio">🎵 Ses</option>
+          </select>
+        </div>
+        <div class="tool-opt-group" id="grpQuality">
+          <span class="tool-opt-label">Kalite</span>
+          <select id="selQuality" class="tool-select">
+            <option value="max">⭐ Maks</option>
+            <option value="1080" selected>1080p</option>
+            <option value="720">720p</option>
+            <option value="480">480p</option>
+            <option value="360">360p</option>
+          </select>
+        </div>
+        <div class="tool-opt-group" id="grpFormat">
+          <span class="tool-opt-label">Format</span>
+          <select id="selFormat" class="tool-select">
+            <option value="mp4">MP4</option>
+            <option value="webm">WebM</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="tool-submit" id="dlBtn" onclick="startDownload()">⬇ İndir</button>
+
+      <div class="tool-status" id="statusBox"></div>
+
+      <div class="tool-result" id="resultCard"></div>
+    </div>
+
+    <div class="demo-strip" id="demoStrip">
+      🧪 <strong>Demo modu aktif</strong> — herhangi bir link dene, akışı gör. Gerçek indirme yakında.
+    </div>
+
+    <div class="platform-strip">
+      <span class="platform-tag"><span class="dot" style="background:#ff0000"></span>YouTube</span>
+      <span class="platform-tag"><span class="dot" style="background:#e1306c"></span>Instagram</span>
+      <span class="platform-tag"><span class="dot" style="background:#010101"></span>TikTok</span>
+      <span class="platform-tag"><span class="dot" style="background:#1da1f2"></span>Twitter/X</span>
+      <span class="platform-tag"><span class="dot" style="background:#ff4500"></span>Reddit</span>
+      <span class="platform-tag"><span class="dot" style="background:#1ab7ea"></span>Vimeo</span>
+    </div>
+  </div>
+</section>
+
+<!-- AD SLOT -->
+<div class="wrap">
+  <div class="ad-slot leaderboard">Reklam Alanı — 728×90</div>
+</div>
+
+<!-- FEATURES -->
+<section class="features-strip">
+  <div class="features-grid-sm">
+    <div class="feat-item">
+      <div class="feat-icon">🔒</div>
+      <h4>Gizlilik Öncelikli</h4>
+      <p>Hiçbir link veya dosya sunucuda saklanmaz</p>
+    </div>
+    <div class="feat-item">
+      <div class="feat-icon">⚡</div>
+      <h4>Hızlı İşlem</h4>
+      <p>Doğrudan kaynaktan akış, bekleme yok</p>
+    </div>
+    <div class="feat-item">
+      <div class="feat-icon">🆓</div>
+      <h4>Tamamen Ücretsiz</h4>
+      <p>Kayıt yok, limit yok, gizli ücret yok</p>
+    </div>
+    <div class="feat-item">
+      <div class="feat-icon">✂️</div>
+      <h4>Düzenleme Dahil</h4>
+      <p>İndirdiğin videoyu kırp ve filtre uygula</p>
+    </div>
+  </div>
+</section>
+
+<!-- TOOLS GRID -->
+<section class="tools-section">
+  <div class="section-head">
+    <span class="eyebrow" style="justify-content:center">Araçlar</span>
+    <h2>Tek site, iki araç</h2>
+    <p>İndirme ve düzenleme aynı çatı altında — sekme değiştirmene gerek yok.</p>
+  </div>
+  <div class="tools-grid">
+    <a href="index.html" class="card tool-link-card">
+      <div class="tool-link-icon" style="background:var(--copper-soft)">⬇</div>
+      <h3>Video İndirici</h3>
+      <p>20'den fazla platformdan video ve ses indir. Kalite ve format seç.</p>
+      <span class="tool-link-arrow">Hemen indir →</span>
+    </a>
+    <a href="editor.html" class="card tool-link-card">
+      <div class="tool-link-icon" style="background:var(--teal-soft)">✂️</div>
+      <h3>Video Editörü</h3>
+      <p>Kırp, kadrajla, filtre uygula. Tarayıcında, kurulum gerektirmez.</p>
+      <span class="tool-link-arrow">Düzenlemeye başla →</span>
+    </a>
+    <a href="rehberler.html" class="card tool-link-card">
+      <div class="tool-link-icon" style="background:rgba(255,255,255,0.06)">📖</div>
+      <h3>Rehberler</h3>
+      <p>Format seçimi, kalite karşılaştırması ve sık sorulan sorular.</p>
+      <span class="tool-link-arrow">Rehberlere göz at →</span>
+    </a>
+  </div>
+</section>
+
+<!-- DONATE BANNER -->
+<div class="wrap">
+  <div class="donate-banner">
+    <div class="donate-text">
+      <h3>VidDrop'u ayakta tutmaya yardım et</h3>
+      <p>Sunucu maliyetlerini karşılamak ve reklamsız bir deneyimi sürdürebilmek için bağışlar bize yardımcı oluyor.</p>
+    </div>
+    <a href="bagis.html" class="btn btn-primary">☕ Bağış Yap</a>
+  </div>
+</div>
+
+<!-- GUIDES TEASER -->
+<section class="guides-teaser">
+  <div class="section-head">
+    <span class="eyebrow" style="justify-content:center">Bilgi Bankası</span>
+    <h2>Video formatları hakkında</h2>
+  </div>
+  <div class="guides-grid">
+    <a href="rehberler.html#mp4-vs-webm" class="card guide-card">
+      <span class="eyebrow">Rehber</span>
+      <h3>MP4 mü WebM mi? Hangi format ne zaman</h3>
+      <p>İki yaygın video formatının farkları, uyumluluk ve dosya boyutu karşılaştırması.</p>
+    </a>
+    <a href="rehberler.html#kalite-secimi" class="card guide-card">
+      <span class="eyebrow">Rehber</span>
+      <h3>1080p mi 4K mi indirmeliyim?</h3>
+      <p>Depolama alanı, izleme cihazı ve internet hızına göre doğru kaliteyi seçme.</p>
+    </a>
+    <a href="rehberler.html#telif-haklari" class="card guide-card">
+      <span class="eyebrow">Bilmen Gerekenler</span>
+      <h3>Video indirirken telif hakları</h3>
+      <p>Hangi içerikleri indirmek güvenli, nelere dikkat etmelisin.</p>
+    </a>
+  </div>
+</section>
+
+<!-- AD SLOT -->
+<div class="wrap">
+  <div class="ad-slot leaderboard">Reklam Alanı — 728×90</div>
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div class="footer-col">
+      <div class="brand" style="margin-bottom:14px">
+        <span class="brand-mark">V</span>
+        Vid<span class="accent">Drop</span>
+      </div>
+      <p style="max-width:32ch">Ücretsiz video indirme ve düzenleme araçları. Kayıt gerektirmez, gizliliğine saygı duyar.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Araçlar</h4>
+      <a href="index.html">Video İndirici</a>
+      <a href="editor.html">Video Editörü</a>
+      <a href="rehberler.html">Rehberler</a>
+    </div>
+    <div class="footer-col">
+      <h4>Kurumsal</h4>
+      <a href="hakkinda.html">Hakkında</a>
+      <a href="iletisim.html">İletişim</a>
+      <a href="bagis.html">Bağış Yap</a>
+    </div>
+    <div class="footer-col">
+      <h4>Yasal</h4>
+      <a href="gizlilik.html">Gizlilik Politikası</a>
+      <a href="kullanim-sartlari.html">Kullanım Şartları</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 VidDrop. Tüm hakları saklıdır.</span>
+    <span>cobalt API ile desteklenmektedir</span>
+  </div>
+</footer>
+
+<script src="js/shared.js"></script>
+<script>
+// ── Config: Render'a deploy ettikten sonra COBALT_URL'i güncelle ──
+const COBALT_URL = localStorage.getItem('vd_cobalt_url') || 'https://api.cobalt.tools';
+const DEMO_MODE  = localStorage.getItem('vd_demo') !== 'false'; // default: true
+
+function pasteURL() {
+  navigator.clipboard.readText().then(t => {
+    if (t.startsWith('http')) {
+      document.getElementById('urlInput').value = t;
+      showToast('📋 Link yapıştırıldı!');
+    }
+  }).catch(() => showToast('Panoya erişilemedi, manuel yapıştırın.'));
+}
+
+// Clipboard auto-detect on focus
+window.addEventListener('focus', async () => {
+  try {
+    const text = await navigator.clipboard.readText();
+    const field = document.getElementById('urlInput');
+    if (text && text.startsWith('http') && text !== field.value &&
+        /youtube|youtu\.be|instagram|tiktok|twitter|x\.com|reddit|vimeo|twitch|soundcloud/i.test(text)) {
+      field.value = text;
+      showToast('📋 Video linki otomatik algılandı!');
+    }
+  } catch {}
+});
+
+// Share Target: URL param from Android share sheet
+(function checkShareTarget() {
+  const params = new URLSearchParams(window.location.search);
+  const shared = params.get('url') || (params.get('text') || '').match(/https?:\/\/\S+/)?.[0];
+  if (shared) {
+    document.getElementById('urlInput').value = shared;
+    showToast('📲 Paylaşılan link algılandı!');
+    window.history.replaceState({}, '', window.location.pathname);
+  }
+})();
+
+function onTypeChange() {
+  const isAudio = document.getElementById('selType').value === 'audio';
+  document.getElementById('grpQuality').style.display = isAudio ? 'none' : '';
+  document.getElementById('grpFormat').style.display = isAudio ? 'none' : '';
+}
+
+function detectPlatform(url) {
+  const u = url.toLowerCase();
+  if (u.includes('youtube.com') || u.includes('youtu.be')) return { name:'YouTube', icon:'🎬', color:'rgba(255,0,0,0.15)' };
+  if (u.includes('instagram.com')) return { name:'Instagram', icon:'📸', color:'rgba(225,48,108,0.15)' };
+  if (u.includes('tiktok.com'))    return { name:'TikTok',    icon:'🎵', color:'rgba(1,1,1,0.3)' };
+  if (u.includes('twitter.com') || u.includes('x.com')) return { name:'Twitter/X', icon:'🐦', color:'rgba(29,161,242,0.15)' };
+  if (u.includes('reddit.com'))    return { name:'Reddit',    icon:'🤖', color:'rgba(255,69,0,0.15)' };
+  if (u.includes('vimeo.com'))     return { name:'Vimeo',     icon:'🎥', color:'rgba(26,183,234,0.15)' };
+  if (u.includes('twitch.tv'))     return { name:'Twitch',    icon:'🎮', color:'rgba(145,70,255,0.15)' };
+  if (u.includes('soundcloud.com'))return { name:'SoundCloud',icon:'🎧', color:'rgba(255,85,0,0.15)' };
+  return { name:'Video', icon:'▶️', color:'var(--copper-soft)' };
+}
+
+function errMsg(code) {
+  return ({
+    'error.api.auth.key.missing':   'API anahtarı gerekli.',
+    'error.api.auth.key.invalid':   'Geçersiz API anahtarı.',
+    'error.api.rate_limited':       'Çok fazla istek. Lütfen bekleyin.',
+    'error.api.link.invalid':       'Geçersiz veya desteklenmeyen URL.',
+    'error.api.link.unsupported':   'Bu platform desteklenmiyor.',
+    'error.api.content.unavailable':'İçerik mevcut değil veya gizli.',
+    'error.api.content.georestricted':'Bu içerik bölgenizde kısıtlı.',
+    'error.api.content.age_restricted':'Bu içerik yaş kısıtlıdır.',
+    'error.api.fetch.fail':         'Video verisi alınamadı. Tekrar deneyin.',
+  })[code] || `Hata: ${code || 'Bilinmeyen'}`;
+}
+
+async function startDownload() {
+  const url = document.getElementById('urlInput').value.trim();
+  if (!url) { setStatus('Lütfen bir video linki girin.', 'error'); return; }
+  if (!url.startsWith('http')) { setStatus('Geçerli bir URL girin (https:// ile başlamalı).', 'error'); return; }
+
+  const btn = document.getElementById('dlBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spin"></div> İşleniyor...';
+  hideResult();
+  clearStatus();
+
+  const type    = document.getElementById('selType').value;
+  const quality = document.getElementById('selQuality').value;
+  const format  = document.getElementById('selFormat').value;
+  const plat    = detectPlatform(url);
+
+  // ── DEMO MODE ──
+  if (DEMO_MODE) {
+    await new Promise(r => setTimeout(r, 1100));
+    showDemoResult(plat, type, quality);
+    btn.disabled = false;
+    btn.innerHTML = '⬇ İndir';
+    return;
+  }
+
+  // ── REAL API ──
+  const body = { url, filenameStyle: 'pretty' };
+  if (type === 'audio') { body.downloadMode = 'audio'; body.audioFormat = 'mp3'; }
+  else {
+    body.videoQuality = quality;
+    if (format === 'webm') body.videoCodec = 'vp9';
+  }
+
+  try {
+    const res = await fetch(COBALT_URL + '/v1/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(body)
+    });
+
+    if (!res.ok) {
+      let msg = `Sunucu hatası (${res.status})`;
+      try { const d = await res.json(); if (d?.error?.code) msg = errMsg(d.error.code); } catch {}
+      setStatus('❌ ' + msg, 'error');
+      return;
+    }
+
+    const data = await res.json();
+
+    if (data.status === 'error') { setStatus('❌ ' + errMsg(data.error?.code), 'error'); return; }
+
+    if (data.status === 'redirect' || data.status === 'tunnel') {
+      const qualLabel = quality === 'max' ? 'Maks Kalite' : quality + 'p';
+      showRealResult([{
+        icon: type === 'audio' ? '🎵' : '🎬',
+        color: plat.color,
+        name: type === 'audio' ? 'Ses — MP3' : `Video — ${qualLabel}`,
+        meta: plat.name + ' · ' + (data.filename || 'dosya'),
+        url: data.url
+      }]);
+    } else if (data.status === 'picker') {
+      const items = data.picker.map((p, i) => ({
+        icon: p.type === 'photo' ? '🖼️' : '🎬',
+        color: plat.color,
+        name: p.type === 'photo' ? `Fotoğraf ${i+1}` : `Video ${i+1}`,
+        meta: plat.name + (p.duration ? ` · ${Math.round(p.duration)}sn` : ''),
+        url: p.url
+      }));
+      if (data.audio) items.push({ icon:'🎵', color:'rgba(62,207,142,0.15)', name:'Ses', meta:'Arka plan müziği', url: data.audio });
+      showRealResult(items);
+    }
+
+  } catch (e) {
+    setStatus('❌ Sunucuya erişilemiyor. Lütfen daha sonra tekrar deneyin.', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '⬇ İndir';
+  }
+}
+
+function showDemoResult(plat, type, quality) {
+  const qualLabel = quality === 'max' ? 'Maks Kalite' : quality + 'p';
+  const typeLabel = type === 'audio' ? 'Ses — MP3' : `Video — ${qualLabel}`;
+  const sizes = { '1080':'420 MB','720':'180 MB','480':'80 MB','360':'42 MB','max':'420 MB' };
+  const card = document.getElementById('resultCard');
+  card.innerHTML = `
+    <div class="result-row">
+      <div class="result-icon" style="background:${plat.color}">${type === 'audio' ? '🎵' : '🎬'}</div>
+      <div class="result-info">
+        <div class="result-name">${typeLabel}</div>
+        <div class="result-meta">${plat.name} · ${type === 'audio' ? '8.4 MB' : (sizes[quality] || '420 MB')} · 🧪 Demo</div>
+      </div>
+      <span class="result-dl" style="opacity:0.55;cursor:default;background:var(--graphite-soft);color:var(--ink-faint)">Demo</span>
+    </div>
+  `;
+  card.classList.add('show');
+  setStatus('🧪 Demo modu — gerçek sunucu bağlandığında indirme aktif olur.', 'info');
+}
+
+function showRealResult(items) {
+  const card = document.getElementById('resultCard');
+  card.innerHTML = items.map(item => `
+    <div class="result-row">
+      <div class="result-icon" style="background:${item.color}">${item.icon}</div>
+      <div class="result-info">
+        <div class="result-name">${item.name}</div>
+        <div class="result-meta">${item.meta}</div>
+      </div>
+      <a href="${item.url}" download target="_blank" class="result-dl">⬇ İndir</a>
+    </div>
+  `).join('');
+  card.classList.add('show');
+  setStatus('✅ Hazır! Aşağıdan dosyaları indirin.', 'success');
+}
+
+function setStatus(msg, type) {
+  const b = document.getElementById('statusBox');
+  b.className = 'tool-status show ' + type;
+  b.textContent = msg;
+}
+
+function clearStatus() {
+  const b = document.getElementById('statusBox');
+  b.className = 'tool-status';
+  b.textContent = '';
+}
+
+function hideResult() {
+  document.getElementById('resultCard').classList.remove('show');
+}
+
+document.getElementById('urlInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') startDownload();
+});
+
+// PWA Service Worker kaydı
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
